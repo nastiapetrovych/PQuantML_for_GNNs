@@ -1,0 +1,6 @@
+[submodule "projects/PQuantML"]
+	path = projects/PQuantML
+	url = https://github.com/cern-nextgen/PQuantML.git
+[submodule "projects/CommonFramework"]
+	path = projects/CommonFramework
+	url = https://github.com/GNN4ITkTeam/CommonFramework.git
