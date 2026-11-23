@@ -1,0 +1,26 @@
+# Illustrative signed 8-bit starting point; choose integer/fractional splits
+# from GNN2 activation ranges before interpreting physics results.
+pruning_parameters:
+  pruning_method: cs
+  enable_pruning: false
+quantization_parameters:
+  enable_quantization: true
+  default_weight_keep_negatives: 1
+  default_weight_integer_bits: 3
+  default_weight_fractional_bits: 4
+  default_data_keep_negatives: 1
+  default_data_integer_bits: 3
+  default_data_fractional_bits: 4
+  quantize_input: true
+  quantize_output: false
+  dynamic_data_quantization: false
+  use_high_granularity_quantization: false
+  layer_specific: {}
+training_parameters:
+  pretraining_epochs: 0
+  rounds: 1
+  epochs: 20
+  fine_tuning_epochs: 0
+  rewind: never
+fitcompress_parameters:
+  enable_fitcompress: false
