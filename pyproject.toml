@@ -1,0 +1,83 @@
+[project]
+name = "pquantml-for-gnns"
+version = "0.1.0"
+requires-python = "==3.11.*"
+dependencies = [
+    "acorn",
+    "atlasify",
+    "class-resolver",
+    "click",
+    "matplotlib",
+    "networkx",
+    "numba",
+    "numpy<2",
+    "pandas",
+    "polars",
+    "pquant-ml",
+    "pyarrow==23.0.1",
+    "pytorch-lightning==2.4.0",
+    "pyyaml>=6.0.1",
+    "scikit-learn",
+    "scipy",
+    "seaborn",
+    "torch-geometric==2.4.0",
+    "tqdm",
+    "trackml",
+    "uproot<=5.3.1",
+]
+
+[dependency-groups]
+cpu = ["torch", "torch-cluster==1.6.3", "torch-scatter==2.1.2"]
+cuda = [
+    "torch; sys_platform == 'linux'",
+    "torch-cluster==1.6.3; sys_platform == 'linux'",
+    "torch-scatter==2.1.2; sys_platform == 'linux'",
+]
+
+[tool.uv]
+constraint-dependencies = ["torch==2.5.1"]
+default-groups = ["cpu"]
+conflicts = [[{ group = "cpu" }, { group = "cuda" }]]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+acorn = { path = "projects/CommonFramework", editable = true }
+pquant-ml = { path = "projects/PQuantML", editable = true }
+trackml = { git = "https://github.com/LAL/trackml-library.git", rev = "53a165e15a2c885f54c2bef1bd1ed53db6ed9648" }
+torch = [
+    { index = "pytorch-cpu", group = "cpu", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cu124", group = "cuda" },
+]
+torch-cluster = [
+    { index = "pyg-cpu", group = "cpu" },
+    { index = "pyg-cu124", group = "cuda" },
+]
+torch-scatter = [
+    { index = "pyg-cpu", group = "cpu" },
+    { index = "pyg-cu124", group = "cuda" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[[tool.uv.index]]
+name = "pyg-cpu"
+url = "https://data.pyg.org/whl/torch-2.5.0+cpu.html"
+format = "flat"
+explicit = true
+
+[[tool.uv.index]]
+name = "pyg-cu124"
+url = "https://data.pyg.org/whl/torch-2.5.0+cu124.html"
+format = "flat"
+explicit = true

@@ -1,0 +1,58 @@
+stage: edge_classifier
+model: InteractionGNN2
+input_dir: /path/to/colliderml/metric_learning
+stage_dir: /path/to/colliderml/gnn2
+project: ColliderML_GNN2
+accelerator: gpu
+devices: 1
+nodes: 1
+
+dataset_class: GraphDataset
+variable_with_prefix: true
+data_split: [80, 10, 0]
+num_workers: [0, 0, 0]
+undirected: false
+
+# ColliderML particle pT is in GeV.
+weighting:
+  - weight: 0.1
+    conditions:
+      edge_y: false
+  - weight: 0.0
+    conditions:
+      edge_y: true
+  - weight: 1.0
+    conditions:
+      edge_y: true
+      track_particle_pt: [1.0, .inf]
+      track_particle_nhits: [3, .inf]
+      track_particle_primary: true
+
+edge_cut: 0.5
+node_features: [hit_r, hit_phi, hit_z]
+node_scales: [1000.0, 3.14159265359, 1000.0]
+edge_features: [edge_dr, edge_dphi, edge_dz]
+hidden: 128
+n_graph_iters: 8
+n_node_net_layers: 3
+n_edge_net_layers: 3
+n_edge_decoder_layers: 3
+layernorm: false
+batchnorm: true
+hidden_activation: ReLU
+output_activation: ReLU
+edge_output_transform_final_activation: null
+concat: true
+node_net_recurrent: false
+edge_net_recurrent: false
+in_out_diff_agg: true
+checkpointing: true
+aggr: sum
+
+warmup: 5
+lr: 0.0005
+min_lr: 0.000005
+factor: 0.9
+patience: 15
+max_epochs: 1000
+max_training_graph_size: 2800000

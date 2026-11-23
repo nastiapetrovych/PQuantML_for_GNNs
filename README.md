@@ -6,41 +6,47 @@ with PQuantML. The [CommonFramework](projects/CommonFramework) and
 
 ## Setup
 
-Run these commands from the repo root. The requirements file installs PQuantML
-from its submodule.
+Run these commands from the repo root. `uv` uses Python 3.11 and installs
+ACORN and PQuantML from their submodules. The default setup uses CPU wheels
+on Apple Silicon and x86_64 Linux.
 
 ```sh
 git submodule update --init projects/CommonFramework projects/PQuantML
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip install --no-index torch-scatter torch-cluster \
-  --find-links 'https://data.pyg.org/whl/torch-2.5.0+cpu.html'
+uv sync --locked
 ```
 
-On Linux without CUDA, install `torch==2.5.1` from the
-[PyTorch CPU index](https://download.pytorch.org/whl/cpu) before installing the
-requirements. For CUDA, replace the CPU wheel URL in the last command with the
-[PyG wheel URL](https://data.pyg.org/whl/) for your PyTorch and CUDA versions.
-Check the CUDA version with `python -c 'import torch; print(torch.version.cuda)'`.
+On x86_64 Linux with a driver that supports CUDA 12.4, run
+`uv sync --locked --no-group cpu --group cuda`. Pass `--no-group cpu --group cuda`
+to `uv run` as well so it uses the CUDA build.
+
+## Prepare ColliderML graphs
+
+On Linux, use the [ColliderML reader example](projects/CommonFramework/examples/Example_ColliderML/README.md)
+to turn the Parquet hit and particle files into PyG events. Run ACORN's metric
+learner in inference mode with a trained metric learning checkpoint to add
+candidate edges. Keep `variable_with_prefix: true` in both stages so the
+output uses fields such as `hit_r`, `edge_y`, and `track_to_edge_map`.
 
 ## Train GNN2
 
-Start with the [ACORN GNN2 config](projects/CommonFramework/examples/CTD_2023/gnn_train.yaml).
-Set `input_dir` to the directory containing your `trainset/` and `valset/`
-folders. Set `data_split` to the number of graphs to load from each split.
+In the [ColliderML GNN2 config](configs/colliderml_gnn2.yaml), set `input_dir`
+to the metric learner's output directory, which contains `trainset/` and
+`valset/`. Set `data_split` to the number of graphs to load from each split.
 Use zero for the test count if you have no test split.
 
-This ACORN version expects PyG graphs with fields such as `y`, `truth_map`, and
-`region`. Use graph files and checkpoints from sources you trust because ACORN
-deserializes these files.
+The config uses `hit_r`, `hit_phi`, and `hit_z` as node inputs. ACORN computes
+the corresponding coordinate differences for each edge. The loss gives full
+weight to true edges from primary particles with at least three hits and
+`pT >= 1 GeV`, and a weight of 0.1 to fake edges.
+See the [feature comparison](docs/features.md) for the original ITk inputs
+and other ColliderML options.
 
-The command below loads an ACORN checkpoint and quantizes the edge decoder.
-`PYTHONPATH` tells Python to use ACORN from the CommonFramework submodule.
+This command loads a ColliderML GNN2 checkpoint trained with those features
+and quantizes the edge decoder.
 
 ```sh
-PYTHONPATH=projects/CommonFramework python -m src.pquant_gnn2_train \
-  --acorn-config /path/to/gnn_train.yaml \
+uv run --locked python -m src.pquant_gnn2_train \
+  --acorn-config configs/colliderml_gnn2.yaml \
   --pquant-config configs/pquant_gnn2_example.yaml \
   --checkpoint /path/to/acorn.ckpt \
   --output-dir /path/to/results \
@@ -49,8 +55,12 @@ PYTHONPATH=projects/CommonFramework python -m src.pquant_gnn2_train \
 
 Omit `--checkpoint` to train from random weights. Omit `--blocks` to convert
 all supported layers. Add `--device cpu` to run on the CPU.
+Use graph files and checkpoints from sources you trust because ACORN
+deserializes these files.
 
 Set the epoch schedule in the PQuantML config under `training_parameters`.
+See [how PQuantML trains GNN2](docs/training.md) for the split between ACORN,
+Lightning, and our training and validation functions.
 The [example config](configs/pquant_gnn2_example.yaml) uses fixed point with
 one sign bit, three integer bits, and four fractional bits. To set a layer's
 precision, use its full module name in `layer_specific`, such as

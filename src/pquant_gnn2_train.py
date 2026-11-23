@@ -13,7 +13,7 @@ import yaml
 from sklearn.metrics import roc_auc_score
 
 from acorn.stages.edge_classifier.models.interaction_gnn import InteractionGNN2
-from acorn.utils import get_optimizers
+from acorn.utils import get_optimizers, get_warmup_scale
 from pquant import add_compression_layers, get_model_losses, load_from_file, train_model
 
 GNN_BLOCKS = (
@@ -82,7 +82,10 @@ def training_loop(model, epoch, trainloader, optimizer, device, scheduler_config
     compression_sum = 0.0
     n_graphs = 0
     max_edges = model.hparams.get("max_training_graph_size")
-    warmup = model.hparams.get("warmup")
+    warmup = model.hparams.get("warmup") or 0
+    plateau_schedule = isinstance(
+        scheduler_config["scheduler"], torch.optim.lr_scheduler.ReduceLROnPlateau
+    )
 
     for graph in trainloader:
         # Match EdgeClassifierStage.training_step's oversized-graph rule.
@@ -96,10 +99,11 @@ def training_loop(model, epoch, trainloader, optimizer, device, scheduler_config
         compression_loss = get_model_losses(model, task_loss.new_zeros(()))
         (task_loss + compression_loss).backward()
 
-        # ACORN normally applies warmup and the minimum LR in a Trainer hook.
+        # ACORN's schedulers handle warmup except for ReduceLROnPlateau,
+        # which ACORN warms up in a Trainer callback.
         for group in optimizer.param_groups:
-            if warmup and int(epoch) < warmup:
-                group["lr"] = model.hparams["lr"] * (int(epoch) + 1) / warmup
+            if plateau_schedule and int(epoch) < warmup:
+                group["lr"] = model.hparams["lr"] * get_warmup_scale(int(epoch), warmup)
             group["lr"] = max(group["lr"], model.hparams.get("min_lr", 0))
         optimizer.step()
         if scheduler_config["interval"] == "step":
@@ -118,7 +122,7 @@ def training_loop(model, epoch, trainloader, optimizer, device, scheduler_config
 
 
 def _edge_metrics(scores, all_truth, target_truth, edge_cut):
-    """Mirror the pinned ACORN stage's per-graph metrics outside its Trainer."""
+    """Compute the runner's per-graph edge classification metrics."""
     predicted = scores > edge_cut
     n_predicted = int(predicted.sum())
     n_target = int(target_truth.sum())
@@ -162,7 +166,7 @@ def validation_loop(
             result = model.shared_evaluation(graph, batch_idx)
             metric_values["val_loss"].append(result["loss"].item())
             for name, value in _edge_metrics(
-                result["batch"].scores,
+                result["batch"].edge_scores,
                 result["all_truth"],
                 result["target_truth"],
                 model.hparams["edge_cut"],
