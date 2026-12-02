@@ -1,0 +1,12 @@
+stage: graph_construction
+model: MetricLearning
+input_dir: /eos/home-a/apetrovy/PQuant/datasets/colliderml_ttbar_pu200/feature_store
+stage_dir: /eos/home-a/apetrovy/PQuant/datasets/colliderml_ttbar_pu200/metric_learning
+accelerator: cuda
+devices: 1
+nodes: 1
+data_split: [900, 50, 50]
+variable_with_prefix: true
+num_workers: [4, 4, 4]
+r_infer: 0.12
+knn_infer: 1000
