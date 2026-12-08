@@ -1,0 +1,12 @@
+#!/bin/bash
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+set -e
+CKPT=$1; OUT=$2; shift 2
+ENV=$PYENV
+export PATH=${ENV:+$ENV/bin:}$PATH KERAS_BACKEND=torch WANDB_MODE=offline PYTHONUNBUFFERED=1
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${OMP_NUM_THREADS:-4}
+cd "$REPO"
+CFG=${CFG:-src/configs/gnn_qat_int8_ignn2_pt800.yaml}
+echo "host: $(hostname)  start: $(date)"; nvidia-smi -L 2>/dev/null || true
+python $SCRIPTS/sensitivity_scan.py --config "$CFG" --ckpt "$CKPT" --out "$OUT" "$@"
+echo "done: $(date)"

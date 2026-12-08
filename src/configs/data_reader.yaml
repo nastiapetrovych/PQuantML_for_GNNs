@@ -1,0 +1,20 @@
+stage: data_reading
+model: ColliderMLReader
+tracker_hits_dir: /eos/home-a/apetrovy/PQuant/datasets/CERN__ColliderML-Release-1/ttbar_pu200_tracker_hits
+particles_dir: /eos/home-a/apetrovy/PQuant/datasets/CERN__ColliderML-Release-1/ttbar_pu200_particles
+stage_dir: /eos/home-a/apetrovy/PQuant/datasets/colliderml_ttbar_pu200/feature_store
+max_workers: 8
+
+data_split: [0.9, 0.05, 0.05]
+
+event_mapping: event_map.csv
+
+feature_sets:
+    hit_features: [hit_id, hit_x, hit_y, hit_z, hit_true_x, hit_true_y, hit_true_z, hit_r, hit_phi, hit_eta, hit_detector, hit_volume_id, hit_layer_id, hit_surface_id, hit_module_id]
+    track_features: [track_particle_id, track_particle_pt, track_particle_eta, track_particle_d0, track_particle_z0, track_particle_nhits, track_particle_pdg_id, track_particle_radius, track_particle_primary]
+
+module_columns: [hit_module_id]
+overwrite: false
+variable_with_prefix: True
+log_level: INFO
+random_seed: 42
