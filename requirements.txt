@@ -1,0 +1,10 @@
+-e projects/PQuantML[torch]
+-r projects/CommonFramework/requirements.txt
+-e projects/CommonFramework
+alkaid
+onnx
+onnxruntime
+qonnx
+torchmetrics
+mlflow
+wandb
