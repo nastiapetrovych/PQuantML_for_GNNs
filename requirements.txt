@@ -38,3 +38,6 @@ pytest-cov==7.1.0
 alkaid==0.8.2
 qonnx==1.0.0
 mlflow==3.18.0
+polars==2.2.0
+pyarrow==23.0.1
+numba==0.68.1

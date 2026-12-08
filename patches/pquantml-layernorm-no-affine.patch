@@ -1,0 +1,33 @@
+diff --git a/src/pquant/core/torch/layers.py b/src/pquant/core/torch/layers.py
+index b3a41dd..bc92e69 100644
+--- a/src/pquant/core/torch/layers.py
++++ b/src/pquant/core/torch/layers.py
+@@ -1118,7 +1118,7 @@ class PQLayerNorm(nn.LayerNorm):
+             is_data=False,
+             granularity=self.weight_quant_granularity,
+             place="weight",
+-            shape=self._weight.shape,
++            shape=None if self._weight is None else self._weight.shape,
+             block_size=self.block_size,
+             dynamic_data_mode=self.dynamic_data_mode,
+         )
+diff --git a/tests/test_torch_compression_layers.py b/tests/test_torch_compression_layers.py
+index 91c0f69..f90953b 100644
+--- a/tests/test_torch_compression_layers.py
++++ b/tests/test_torch_compression_layers.py
+@@ -2146,3 +2146,15 @@ def test_row_wise_quantization_non_power_of_two_width(config_pdp, granularity):
+     assert torch.all((xq - x).abs() <= step_x / 2)
+     assert torch.all((layer.weight[:, 8:] != 0) == per_block)
+     torch.testing.assert_close(layer(x), F.linear(xq, layer.weight))
++
++
++def test_layernorm_without_affine_params(config_pdp):
++    config_pdp.pruning_parameters.enable_pruning = False
++    config_pdp.quantization_parameters.enable_quantization = True
++    model = nn.Sequential(nn.LayerNorm(8, elementwise_affine=False))
++    model = add_compression_layers(model, config_pdp)
++
++    out = model(torch.randn(4, 8))
++
++    assert model[0].quantize_input
++    assert out.shape == (4, 8)

@@ -1,0 +1,15 @@
+diff --git a/acorn/core/quantization_utils.py b/acorn/core/quantization_utils.py
+index 43dfda2..9c6f668 100644
+--- a/acorn/core/quantization_utils.py
++++ b/acorn/core/quantization_utils.py
+@@ -180,9 +180,7 @@ def _protect_float_layers(module, q):
+     """Keep LayerNorm/ReLU in float unless quantize_nonlinear."""
+     for m in module.modules():
+         for name, child in m.named_children():
+-            if child.__class__ is torch.nn.LayerNorm and (
+-                not q["quantize_nonlinear"] or not child.elementwise_affine
+-            ):
++            if child.__class__ is torch.nn.LayerNorm and not q["quantize_nonlinear"]:
+                 child.__class__ = _FloatLayerNorm
+             elif child.__class__ is torch.nn.ReLU and not q["quantize_nonlinear"]:
+                 child.__class__ = _FloatReLU
