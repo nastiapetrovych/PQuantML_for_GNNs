@@ -12,10 +12,18 @@ index b3a41dd..bc92e69 100644
              dynamic_data_mode=self.dynamic_data_mode,
          )
 diff --git a/tests/test_torch_compression_layers.py b/tests/test_torch_compression_layers.py
-index 91c0f69..f90953b 100644
+index 91c0f69..b67c320 100644
 --- a/tests/test_torch_compression_layers.py
 +++ b/tests/test_torch_compression_layers.py
-@@ -2146,3 +2146,15 @@ def test_row_wise_quantization_non_power_of_two_width(config_pdp, granularity):
+@@ -27,6 +27,7 @@ from pquant.layers import (  # noqa: E402
+     PQConv1d,
+     PQConv2d,
+     PQDense,
++    PQLayerNorm,
+     PQWeightBiasBase,
+     add_compression_layers,
+     apply_final_compression,
+@@ -2146,3 +2147,18 @@ def test_row_wise_quantization_non_power_of_two_width(config_pdp, granularity):
      assert torch.all((xq - x).abs() <= step_x / 2)
      assert torch.all((layer.weight[:, 8:] != 0) == per_block)
      torch.testing.assert_close(layer(x), F.linear(xq, layer.weight))
@@ -29,5 +37,8 @@ index 91c0f69..f90953b 100644
 +
 +    out = model(torch.randn(4, 8))
 +
++    assert isinstance(model[0], PQLayerNorm)
++    assert model[0].weight is None and model[0].bias is None
 +    assert model[0].quantize_input
++    assert model[0].get_input_quantization_bits() == (0, 0, 7)
 +    assert out.shape == (4, 8)
