@@ -1,0 +1,14 @@
+stage: edge_classifier
+model: InteractionGNN2
+input_dir: ${GRAPH_DIR}
+stage_dir: ${RUN_DIR}/full_events/tb_@TAG@/gnn
+accelerator: cuda
+devices: 1
+nodes: 1
+data_split: [0, 0, 1000]
+dataset_class: GraphDataset
+undirected: true
+variable_with_prefix: true
+add_variable_name_prefix: false
+input_cut: null
+num_workers: [4, 4, 4]
