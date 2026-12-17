@@ -30,6 +30,9 @@ We study reduced-precision GPU inference of the Interaction Network edge classif
 
 The data are simulated $t\bar{t}$ events at pile-up 200 from [ColliderML](https://huggingface.co/datasets/CERN/ColliderML-Release-1).
 
+<img width="1440" height="881" alt="image" src="https://github.com/user-attachments/assets/56717186-9842-4788-907e-eaf8b7b142b5" />
+
+
 ## Installation
 
 Tested with Python 3.10, PyTorch 2.6 (CUDA 12.4) and TensorRT 10.13.3.9 on an NVIDIA H100 NVL (Linux).
