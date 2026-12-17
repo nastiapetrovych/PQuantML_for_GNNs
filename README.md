@@ -166,17 +166,16 @@ The INT8 QAT model was fine-tuned from the epoch-5 FP32 model, the FP32 row is t
 
 ### Figures
 
-The report figures are made from the outputs above:
+The figures are made from the outputs above:
 
 ```bash
-python scripts/plot_physics_figure.py     --hists $RUN_DIR/pt800/physics_full/hists.npz --splits testset --out report/figures/physics_eff.pdf
-python scripts/eval/sensitivity/make_sensitivity_map.py $RUN_DIR/pt800/sensitivity_runs report/figures/sensitivity_map   # Fig. 2
-python scripts/plot_sensitivity_figure.py --csv $RUN_DIR/pt800/sensitivity/sensitivity.csv --out report/figures/sensitivity.pdf   # per-layer + aggregation (sensitivity-aggr)
-python scripts/plot_latency_figure.py     --pt800 $RUN_DIR/pt800/deploy_bench --nocut $RUN_DIR/full_events/deploy_bench --out report/figures/latency.pdf
-python scripts/plot_training_curves.py --extract
+mkdir -p $RUN_DIR/figures
+python scripts/plot_physics_figure.py     --hists $RUN_DIR/pt800/physics_full/hists.npz --splits testset --out $RUN_DIR/figures/physics_eff.pdf
+python scripts/eval/sensitivity/make_sensitivity_map.py $RUN_DIR/pt800/sensitivity_runs $RUN_DIR/figures/sensitivity_map   # Fig. 2
+python scripts/plot_sensitivity_figure.py --csv $RUN_DIR/pt800/sensitivity/sensitivity.csv --out $RUN_DIR/figures/sensitivity.pdf   # per-layer + aggregation (sensitivity-aggr)
+python scripts/plot_latency_figure.py     --pt800 $RUN_DIR/pt800/deploy_bench --nocut $RUN_DIR/full_events/deploy_bench --out $RUN_DIR/figures/latency.pdf
+python scripts/plot_training_curves.py --extract --data $RUN_DIR/figures/training_curves.json --out $RUN_DIR/figures/training_curves.pdf
 ```
-
-The numbers behind the figures of the report are in `report/figures/data/`.
 
 ### Pruning (not in the report)
 
@@ -200,8 +199,7 @@ PQuantML_for_GNNs/
 │   ├── data/              # precut_modulemap.py: pT > 0.8 GeV graphs
 │   ├── eval/              # physics metrics, broken tracks; sensitivity/ = Fig. 2 scan and map
 │   ├── deploy/            # ONNX export + TensorRT benchmark, per-layer profile
-│   └── plot_*.py          # report figures
-├── report/                # report figures and their data
+│   └── plot_*.py          # figures
 ├── env.example.sh
 ├── requirements.txt
 └── README.md

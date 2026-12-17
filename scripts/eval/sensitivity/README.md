@@ -28,7 +28,7 @@ Inputs:
 ```bash
 source env.sh   # DATA defaults to $PT800_DIR, checkpoints to $CKPT_DIR/pt800_{fp32,int8_qat}.ckpt
 bash scripts/eval/sensitivity/run_sensitivity.sh all
-python scripts/eval/sensitivity/make_sensitivity_map.py $RUN_DIR/pt800/sensitivity_runs report/figures/sensitivity_map
+python scripts/eval/sensitivity/make_sensitivity_map.py $RUN_DIR/pt800/sensitivity_runs $RUN_DIR/figures/sensitivity_map
 ```
 
 | Experiment | Checkpoint | Targets, modes | Output |

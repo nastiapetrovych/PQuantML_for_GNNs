@@ -106,8 +106,8 @@ def plot(d, out):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--extract", action="store_true", help="read wandb/CSV sources and (re)write --data")
-    p.add_argument("--data", default="report/figures/data/training_curves.json")
-    p.add_argument("--out", default="report/figures/training_curves.pdf")
+    p.add_argument("--data", default="training_curves.json")
+    p.add_argument("--out", default="training_curves.pdf")
     a = p.parse_args()
     if a.extract:
         Path(a.data).parent.mkdir(parents=True, exist_ok=True)
