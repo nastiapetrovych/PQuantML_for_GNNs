@@ -1,15 +1,3 @@
-#!/bin/bash
-# Pipeline of the pT > 0.8 GeV study (Table I, Fig. 2, Tables II-III of the report).
-# Usage: bash scripts/run/pt800.sh <step> [args]
-#   precut <split> <chunk>  cut the full graphs to pT > 0.8 GeV, 1000 events per chunk (CPU)
-#   train                   FP32 baseline, 20 epochs
-#   qat1 | qat2 | qat3      INT8 QAT stages, each from the best checkpoint of the previous one
-#                           (qat1 also writes the INT8 PTQ metrics: ptq_metrics.json)
-#   physics                 FP32 / PTQ / QAT on the 10k test events: efficiencies, purity, AUC, broken tracks (Table I)
-#   sensitivity [exp]       Fig. 2: one component / layer at a time (INT8 PTQ, FP16, 4-bit on the QAT model), 100 val events
-#   sensitivity-aggr        per-layer scan with recalibrated ranges + 4-bit / FP16 aggregation, 1000 val events
-#   bench                   TensorRT latency, memory and per-layer profile (Tables II-III, needs tensorrt)
-# Checkpoints: FP32_CKPT / QAT_CKPT override; otherwise own run, else $CKPT_DIR/pt800_{fp32,int8_qat}.ckpt.
 source "$(dirname "$0")/common.sh"
 P=$CFG/pt800
 S=$RUN_DIR/pt800
@@ -36,5 +24,5 @@ case $step in
     python "$ROOT/scripts/deploy/bench_deploy.py" --config $P/gnn_qat_int8_ignn2_modulemap_pt800_v2.yaml --fp32-ckpt "$(fp32)" --qat-ckpt "$(qat)" --out $B --n-events 200 --n-timing 50 --gather-variants
     python "$ROOT/scripts/deploy/profile_trt.py" --config $P/gnn_qat_int8_ignn2_modulemap_pt800_v2.yaml --fp32-ckpt "$(fp32)" --bench-dir $B
     python "$ROOT/scripts/deploy/plot_int8_summary.py" --out $B/plots $([ -f $S/counts/summary.json ] && echo --counts $S/counts/summary.json --split testset) --bench $B/bench.json --profile $B/profile_summary.json --edges 41k ;;
-  *) sed -n '2,14p' "$0"; exit 1 ;;
+  *) echo "usage: bash scripts/run/pt800.sh {precut <split> <chunk>|train|qat1|qat2|qat3|physics|sensitivity [exp]|sensitivity-aggr|bench}"; exit 1 ;;
 esac

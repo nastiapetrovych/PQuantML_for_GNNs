@@ -81,7 +81,7 @@ Tested with Python 3.10, PyTorch 2.6 (CUDA 12.4) and TensorRT 10.13.3.9 on an NV
 | Raw events (hits, particles) | ColliderML Release 1, `ttbar_pu200`: <https://huggingface.co/datasets/CERN/ColliderML-Release-1> |
 | Full module-map graphs (100 000 events, ~24 MB/event, ~1.4M edges/event) | built within the NGT collaboration (B. Huth and D. Murnane, [arXiv:2612.25133](https://arxiv.org/abs/2612.25133)); Private access (`GRAPH_DIR`) |
 | Train / validation / test split | 80 000 / 10 000 / 10 000 events: the exact file names are in [`splits/`](splits/) |
-| pT > 0.8 GeV test graphs used for Table I (10 000 events, ~2 MB/event, 20 GB) | <https://cernbox.cern.ch/s/r7arq2V8isAMdgd> |
+| pT > 0.8 GeV test graphs used for Table I (10 000 events, ~2 MB/event, 23 GB; in `part_00` … `part_09`, 1000 events each) | <https://cernbox.cern.ch/s/r7arq2V8isAMdgd> |
 | pT > 0.8 GeV subsets: first 20 training events (PTQ calibration) and first 100 validation events (Fig. 2) | <https://cernbox.cern.ch/s/REuLgDaNf8Hxnu0> (`trainset/`, `valset/`) |
 
 Each graph is a gzip-compressed PyTorch Geometric `Data` object (`eventN.pyg.gz`) with hit coordinates `hit_{r,phi,z,eta}`, candidate edges `edge_index` with truth labels `edge_y`, the true track segments `track_edges` and the particle information `track_particle_*`. ACORN computes the edge features ($\Delta r$, $\Delta\phi$, $\Delta z$, $\Delta\eta$, $\Delta\phi/\Delta r$, $r\Delta\phi/\Delta r$) on the fly.
@@ -94,6 +94,16 @@ for c in $(seq 0 9);  do bash scripts/run/pt800.sh precut valset $c; bash script
 ```
 
 This writes `$PT800_DIR/{trainset,valset,testset}` (mean 2.2·10⁴ hits and 4.1·10⁴ edges per event) and per-event statistics in `$PT800_DIR/stats`. To only evaluate the shared checkpoints, without the full graphs: download the [test set](https://cernbox.cern.ch/s/r7arq2V8isAMdgd) into `$PT800_DIR/testset` and the two folders of the [subsets](https://cernbox.cern.ch/s/REuLgDaNf8Hxnu0) into `$PT800_DIR/trainset` and `$PT800_DIR/valset` (PTQ calibrates its activation ranges on the first 20 training events, the TensorRT benchmark reads one of them, and Fig. 2 uses the first 100 validation events).
+
+To download the test set from the command line (ACORN also reads the events inside the `part_*` folders):
+
+```bash
+mkdir -p $PT800_DIR/testset
+sort splits/testset.txt | awk '{printf "part_%02d/%s\n", int((NR-1)/1000), $0}' | while read f; do
+  mkdir -p $PT800_DIR/testset/$(dirname $f)
+  curl -sf -o $PT800_DIR/testset/$f https://cernbox.cern.ch/remote.php/dav/public-files/r7arq2V8isAMdgd/$f
+done
+```
 
 ## Checkpoints
 
