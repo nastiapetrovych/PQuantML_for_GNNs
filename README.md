@@ -116,8 +116,8 @@ Download the four files and `SHA256SUMS` from <https://cernbox.cern.ch/s/KV6pxgw
 |---|---|---|---|
 | `pt800_fp32.ckpt` | FP32, pT > 0.8 GeV graphs, epoch 19 of 20 | Table I, FP16/PTQ, Tables II–III | `a415d770cbbb402894e6582e82dd5abbf02be57fcf321aab2b54604e7cabfdc5` |
 | `pt800_int8_qat.ckpt` | INT8 QAT, last of the three QAT stages | Table I, Fig. 2, Tables II–III | `1c4ff146b17bd945857269a0beef02316bc9ba4da5dce4ee28cfca13e7c064f0` |
-| `full_fp32.ckpt` | FP32, full events, epoch 9 of 10 | full-event latency, track reconstruction | `334f66a9213dd981405e065e659363b34b7854163a1b5deb84e81b3df9c990f8` |
-| `full_int8_qat.ckpt` | INT8 QAT, full events, fine-tuned 3 epochs on 10k events from the epoch-5 FP32 model | track reconstruction | `d0e596bee3ea4e14f498aa662c878ef93040339b5cb5aa66717c260e2245389d` |
+| `full_fp32.ckpt` | FP32, full events, epoch 9 of 10 | full-event latency (Tables II–III) | `334f66a9213dd981405e065e659363b34b7854163a1b5deb84e81b3df9c990f8` |
+| `full_int8_qat.ckpt` | INT8 QAT, full events, fine-tuned 3 epochs on 10k events from the epoch-5 FP32 model | full-event latency (Tables II–III) | `d0e596bee3ea4e14f498aa662c878ef93040339b5cb5aa66717c260e2245389d` |
 
 Check them with `sha256sum -c SHA256SUMS` in `$CKPT_DIR`. The run scripts take the newest `best-*.ckpt` of your own run if there is one, else these files; set `FP32_CKPT=...` or `QAT_CKPT=...` to choose.
 
@@ -148,24 +148,15 @@ With the shared checkpoints, skip the four training steps and start at `physics`
 
 The quantization recipe is set in the `quantization:` block of the QAT configs (`configs/pt800/gnn_qat_int8_*.yaml`): 8-bit weights per output channel, 8-bit inputs per tensor, 16-bit biases, inputs of the first encoder layers and LayerNorm/aggregation in floating point.
 
-### Full events: latency and track reconstruction
+### Full events: latency
 
 ```bash
-bash scripts/run/full_events.sh train   # FP32 on all 80k training events, 10 epochs (~15 h/epoch)
+bash scripts/run/full_events.sh train   # FP32 on all 80k training events, 10 epochs
 bash scripts/run/full_events.sh qat     # INT8 QAT fine-tuning on 10k events, 3 epochs
 bash scripts/run/full_events.sh bench   # Tables II-III, full-event columns
-bash scripts/run/full_events.sh track $CKPT_DIR/full_fp32.ckpt fp32
-bash scripts/run/full_events.sh track $CKPT_DIR/full_int8_qat.ckpt int8_qat
 ```
 
-`track` scores the first 1000 test events, builds track candidates (connected components + walkthrough) and matches them to particles; the summary is in `$RUN_DIR/full_events/tb_<tag>/track/results_summary_ATLAS.txt`. On 1000 test events we obtain:
-
-| Model | Track efficiency | Fake rate | Duplicate rate |
-|---|---|---|---|
-| FP32 (`full_fp32.ckpt`) | 0.933 | 0.015 | 0.004 |
-| INT8 QAT (`full_int8_qat.ckpt`) | 0.932 | 0.028 | 0.004 |
-
-The INT8 QAT model was fine-tuned from the epoch-5 FP32 model, the FP32 row is the final (epoch-9) model. Latency does not depend on the weight values, so `bench` can be run with any checkpoint of the right architecture.
+Latency does not depend on the weight values, so `bench` can be run with any checkpoint of the right architecture.
 
 ### Figures
 
@@ -214,7 +205,7 @@ The PQuantML integration itself is in the ACORN fork: `acorn/core/quantization_u
 
 The repository layout, tooling (`pre-commit`, `flake8`) and README structure follow the [PyTorch Project Template](https://github.com/Blinorot/pytorch_project_template) by Petr Grinberg.
 
-The GNN pipeline is the [GNN4ITk CommonFramework (ACORN)](https://github.com/GNN4ITkTeam/CommonFramework), quantization and pruning use [PQuantML](https://github.com/cern-nextgen/PQuantML), the data come from [ColliderML](https://huggingface.co/datasets/CERN/ColliderML-Release-1), and the module-map graphs were produced within the NGT project.
+The GNN pipeline is the [GNN4ITk CommonFramework (ACORN)](https://github.com/GNN4ITkTeam/CommonFramework), quantization and pruning use [PQuantML](https://github.com/cern-nextgen/PQuantML), the data come from [ColliderML](https://huggingface.co/datasets/CERN/ColliderML-Release-1), and the module-map graphs were produced within the NGT project ([Huth & Murnane, arXiv:2612.25133](https://arxiv.org/abs/2612.25133)).
 
 ## License
 
