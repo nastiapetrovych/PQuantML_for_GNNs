@@ -4,3 +4,4 @@
 [submodule "projects/CommonFramework"]
 	path = projects/CommonFramework
 	url = https://github.com/nastiapetrovych/CommonFramework.git
+	branch = pquant-int8-qat

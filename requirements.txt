@@ -1,41 +1,40 @@
 --extra-index-url https://download.pytorch.org/whl/cu124
 --find-links https://data.pyg.org/whl/torch-2.6.0+cu124.html
--e projects/PQuantML
--e projects/CommonFramework
 
 torch==2.6.0+cu124
-torch-scatter==2.1.2+pt26cu124
-torch-cluster==1.6.3+pt26cu124
 torch-geometric==2.6.1
+torch-scatter==2.1.2+pt26cu124
+torch-sparse==0.6.18+pt26cu124
+torch-cluster==1.6.3+pt26cu124
+pyg-lib==0.5.0+pt26cu124
 lightning==2.5.6
 pytorch-lightning==2.6.6
-numpy==1.26.4
-pandas==2.3.3
-scipy==1.15.3
-scikit-learn==1.7.2
+torchmetrics==1.9.0
 keras==3.12.4
 hgq2==0.1.9
-quantizers==1.2.2
+quantizers==2.0.0
 optuna==5.0.0
 pydantic==2.14.3
-pyyaml==6.0.3
-tqdm==4.70.1
-atlasify==0.8.0
-trackml @ https://github.com/LAL/trackml-library/tarball/master
+numpy==1.26.4
+scipy==1.15.3
+pandas==2.3.3
+polars==2.0.0
+pyarrow==25.0.1
+scikit-learn==1.7.2
 networkx==3.4.2
-seaborn==0.13.2
-matplotlib==3.10.9
+PyYAML==6.0.3
 click==8.5.1
+tqdm==4.70.1
+h5py==3.16.0
 uproot==5.3.1
-class-resolver==0.7.1
-onnx==1.17.0
+trackml @ git+https://github.com/LAL/trackml-library.git
+matplotlib==3.10.9
+seaborn==0.13.2
+atlasify==0.8.0
+wandb==0.31.0
+onnx==1.23.2
 onnxruntime==1.23.2
 tensorrt-cu12==10.13.3.9
-torchmetrics==1.9.0
-wandb==0.31.0
-ipykernel==7.3.0
-pytest==9.2.0
-pytest-cov==7.1.0
-alkaid==0.8.2
-qonnx==1.0.0
-mlflow==3.18.0
+pre-commit
+-e projects/CommonFramework
+-e projects/PQuantML

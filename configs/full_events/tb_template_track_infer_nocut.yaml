@@ -1,0 +1,19 @@
+stage: track_building
+model: CCandWalk
+input_dir: ${RUN_DIR}/full_events/tb_@TAG@/gnn
+stage_dir: ${RUN_DIR}/full_events/tb_@TAG@/track
+accelerator: cpu
+devices: 1
+nodes: 1
+data_split: [0, 0, 1000]
+variable_with_prefix: true
+
+score_cut_cc: 0.01
+score_cut_walk:
+  min: 0.1
+  add: 0.6
+score_guided_walk: true
+guidance_mode_walk: 2
+
+max_workers: @WORKERS@
+log_level: INFO

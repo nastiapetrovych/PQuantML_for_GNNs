@@ -1,0 +1,28 @@
+stage: edge_classifier
+model: InteractionGNN2
+input_dir: ${GRAPH_DIR}
+stage_dir: ${RUN_DIR}/full_events/tb_@TAG@/gnn
+accelerator: cuda
+devices: 1
+nodes: 1
+data_split: [0, 0, 1000]
+dataset_class: GraphDataset
+undirected: true
+variable_with_prefix: true
+add_variable_name_prefix: false
+input_cut: null
+
+score_cut: 0.5
+target_tracks:
+  track_particle_pt: [1.0, .inf]
+  track_particle_nhits: [3, .inf]
+  track_particle_primary: true
+  track_particle_pdg_id: [not_in, [11, -11]]
+  track_particle_radius: [0., 260.]
+  track_particle_eta: [-4.0, 4.0]
+
+plots:
+  graph_scoring_efficiency:
+    title: IGNN2 edge-wise efficiency (ColliderML ttbar PU200 module map, no pT cut, @TAG@, test 1k)
+    pt_units: GeV
+    filename: nocut_ignn2_@TAG@_test_eff
